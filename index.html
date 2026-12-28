@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff0f3" />
+  <title>Senga bir gapim bor... 💌</title>
+
+  <!-- Nafis qo'lyozma va o'qilishi oson shriftlar -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fonda sekin uchayotgan yurakchalar va gulbarglar -->
+  <div id="floating-bg" class="floating-bg" aria-hidden="true"></div>
+
+  <!-- Konfetti va yuraklar portlashi uchun canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Yuqori panel: Orqaga, progress yurakchalar, musiqa -->
+    <header class="top-bar">
+      <button
+        type="button"
+        id="back-btn"
+        class="icon-pill back-btn is-hidden"
+        aria-label="Oldingi qadamga qaytish"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Orqaga</span>
+      </button>
+
+      <div
+        id="progress-hearts"
+        class="progress-hearts"
+        role="progressbar"
+        aria-valuemin="1"
+        aria-valuemax="7"
+        aria-valuenow="1"
+        aria-label="Taklifnoma bosqichlari"
+      ></div>
+
+      <button
+        type="button"
+        id="music-btn"
+        class="icon-pill music-btn"
+        aria-pressed="false"
+        aria-label="Musiqani yoqish yoki o'chirish"
+        title="Musiqa"
+      >
+        <span class="music-icon" aria-hidden="true">🎵</span>
+        <span class="music-label">Musiqa</span>
+      </button>
+    </header>
+
+    <!-- Asosiy glass kartochka -->
+    <main class="card-stage" id="card-stage">
+      <!-- 1-QADAM: Konvert -->
+      <section class="step is-active" data-step="1" aria-labelledby="envelope-title">
+        <div class="envelope-stage">
+          <p class="eyebrow">Maxsus taklifnoma</p>
+          <h1 id="envelope-title" class="script-title">
+            <span id="recipient-name-slot">Azizam</span>, senga bir gapim bor...
+          </h1>
+
+          <button
+            type="button"
+            id="envelope-btn"
+            class="envelope-wrapper"
+            aria-label="Konvertni ochish"
+          >
+            <div class="envelope" id="envelope">
+              <div class="envelope-back"></div>
+              <div class="envelope-letter">
+                <span class="letter-heart" aria-hidden="true">💌</span>
+                <span class="letter-text">Yuragimdan chiqqan so'zlar...</span>
+              </div>
+              <div class="envelope-front"></div>
+              <div class="envelope-flap"></div>
+              <div class="wax-seal" aria-hidden="true">❤️</div>
+            </div>
+          </button>
+
+          <p id="envelope-hint" class="muted-hint pulse-soft">Konvertni bosib oching ✨</p>
+        </div>
+      </section>
+
+      <!-- 2-QADAM: Asosiy savol -->
+      <section class="step" data-step="2" aria-labelledby="question-title">
+        <div class="step-header">
+          <span class="step-badge">1-savol</span>
+          <h2 id="question-title" class="script-title">Men bilan uchrashuvga chiqasanmi?</h2>
+          <p class="step-subtitle">
+            Va'da beraman, kulgi, mazali taom va eng shirin lahzalar bo'ladi ✨
+          </p>
+        </div>
+
+        <div class="choice-arena" id="choice-arena">
+          <button type="button" id="yes-btn" class="btn btn-primary yes-btn">
+            Ha 💖
+          </button>
+          <button type="button" id="no-btn" class="btn btn-ghost no-btn">
+            Yo'q
+          </button>
+        </div>
+
+        <p id="escape-hint" class="escape-hint" aria-live="polite"></p>
+      </section>
+
+      <!-- 3-QADAM: Vaqt (sana va soat) -->
+      <section class="step" data-step="3" aria-labelledby="time-title">
+        <div class="step-header">
+          <span class="step-badge">Vaqt</span>
+          <h2 id="time-title" class="script-title">Qachon ko'rishamiz?</h2>
+          <p class="step-subtitle">O'zingga eng qulay kun va soatni tanla 🗓️</p>
+        </div>
+
+        <div class="form-stack">
+          <label class="field-group">
+            <span class="field-label">Sana</span>
+            <input type="date" id="date-input" class="glass-input" required />
+          </label>
+
+          <div class="quick-chips" id="quick-dates" aria-label="Tezkor sana tanlash"></div>
+
+          <label class="field-group">
+            <span class="field-label">Soat</span>
+            <input type="time" id="time-input" class="glass-input" required />
+          </label>
+
+          <div class="quick-chips" id="quick-times" aria-label="Tezkor soat tanlash">
+            <button type="button" class="chip" data-time="14:00">14:00</button>
+            <button type="button" class="chip" data-time="16:00">16:00</button>
+            <button type="button" class="chip" data-time="18:00">18:00</button>
+            <button type="button" class="chip" data-time="19:30">19:30</button>
+          </div>
+
+          <p id="time-error" class="inline-error" role="alert"></p>
+
+          <button type="button" id="time-next-btn" class="btn btn-primary btn-full">
+            Davom etish →
+          </button>
+        </div>
+      </section>
+
+      <!-- 4-QADAM: Ovqat -->
+      <section class="step" data-step="4" aria-labelledby="food-title">
+        <div class="step-header">
+          <span class="step-badge">Taom</span>
+          <h2 id="food-title" class="script-title">Nima yeymiz?</h2>
+          <p class="step-subtitle">Eng ko'ngling tusagan bitta taomni tanla 🍽️</p>
+        </div>
+
+        <div id="food-grid" class="option-grid" role="radiogroup" aria-labelledby="food-title"></div>
+
+        <label class="field-group custom-choice-field">
+          <span class="field-label">Boshqa taom xohlasang, yozib qo'y ✍️</span>
+          <input
+            type="text"
+            id="food-custom-input"
+            class="glass-input"
+            maxlength="80"
+            placeholder="Masalan: shashlik, manti, somsa..."
+          />
+        </label>
+
+        <div class="step-actions">
+          <button type="button" id="food-next-btn" class="btn btn-primary btn-full" disabled>
+            Tanlang va davom eting →
+          </button>
+        </div>
+      </section>
+
+      <!-- 5-QADAM: Shirinlik -->
+      <section class="step" data-step="5" aria-labelledby="dessert-title">
+        <div class="step-header">
+          <span class="step-badge">Shirinlik</span>
+          <h2 id="dessert-title" class="script-title">Shirinlikka nima bo'lsin?</h2>
+          <p class="step-subtitle">Kunimiz yanada shirin bo'lishi uchun bittasini tanla 🍰</p>
+        </div>
+
+        <div id="dessert-grid" class="option-grid" role="radiogroup" aria-labelledby="dessert-title"></div>
+
+        <label class="field-group custom-choice-field">
+          <span class="field-label">Boshqa shirinlik xohlasang, yozib qo'y ✍️</span>
+          <input
+            type="text"
+            id="dessert-custom-input"
+            class="glass-input"
+            maxlength="80"
+            placeholder="Masalan: tiramisu, medovik, meva..."
+          />
+        </label>
+
+        <div class="step-actions">
+          <button type="button" id="dessert-next-btn" class="btn btn-primary btn-full" disabled>
+            Tanlang va davom eting →
+          </button>
+        </div>
+      </section>
+
+      <!-- 6-QADAM: Yana nima xursand qiladi? -->
+      <section class="step" data-step="6" aria-labelledby="extras-title">
+        <div class="step-header">
+          <span class="step-badge">Syurpriz</span>
+          <h2 id="extras-title" class="script-title">Yana nima xursand qiladi?</h2>
+          <p class="step-subtitle">Xohlaganingcha tanlashing mumkin — uyalma 😉</p>
+        </div>
+
+        <div id="extras-grid" class="option-grid" role="group" aria-labelledby="extras-title"></div>
+
+        <label class="field-group custom-choice-field">
+          <span class="field-label">Ro'yxatda yo'q narsa bo'lsa, yozib qo'y ✍️</span>
+          <input
+            type="text"
+            id="extras-custom-input"
+            class="glass-input"
+            maxlength="120"
+            placeholder="Masalan: kino, kechki sayr, qahva..."
+          />
+        </label>
+
+        <label class="field-group note-field">
+          <span class="field-label">Ixtiyoriy izoh</span>
+          <textarea
+            id="note-input"
+            class="glass-input glass-textarea"
+            rows="3"
+            maxlength="400"
+            placeholder="Masalan: allergiyam yo'q, gul pushti bo'lsa zo'r bo'lardi..."
+          ></textarea>
+        </label>
+
+        <div class="step-actions">
+          <button type="button" id="extras-next-btn" class="btn btn-primary btn-full">
+            Chiptani ko'rish 🎟️
+          </button>
+        </div>
+      </section>
+
+      <!-- 7-QADAM: Yakuniy Chipta -->
+      <section class="step" data-step="7" aria-labelledby="summary-title">
+        <div class="step-header">
+          <span class="step-badge">Yakun</span>
+          <h2 id="summary-title" class="script-title">Sening uchrashuv chiptang</h2>
+          <p class="step-subtitle">Hammasi to'g'ri bo'lsa, menga yubor 💌</p>
+        </div>
+
+        <article class="ticket" aria-label="Uchrashuv chiptasi">
+          <div class="ticket-top">
+            <div>
+              <span class="ticket-kicker">VIP TAKLIFNOMA</span>
+              <h3 class="ticket-couple" id="ticket-couple">Madina &amp; Bunyodbek</h3>
+            </div>
+            <span class="ticket-stamp" aria-hidden="true">💖</span>
+          </div>
+
+          <div class="ticket-divider" aria-hidden="true">
+            <span class="notch notch-left"></span>
+            <span class="dashed-line"></span>
+            <span class="notch notch-right"></span>
+          </div>
+
+          <dl class="ticket-details" id="ticket-details"></dl>
+        </article>
+
+        <div id="submit-error-box" class="error-banner is-hidden" role="alert">
+          <p id="submit-error-text">Xabar yuborishda xatolik yuz berdi. Internetni tekshirib, qayta urinib ko'r.</p>
+          <button type="button" id="retry-btn" class="btn btn-secondary btn-full">
+            Qayta urinish 🔄
+          </button>
+        </div>
+
+        <div class="step-actions" id="submit-actions">
+          <button type="button" id="send-btn" class="btn btn-primary btn-full">
+            Yuborish 💌
+          </button>
+        </div>
+      </section>
+
+      <!-- Yuborilgandan keyingi yakuniy ekran -->
+      <section class="step" data-step="sent" aria-labelledby="sent-title">
+        <div class="result-stage">
+          <div class="result-icon" aria-hidden="true">💌</div>
+          <h2 id="sent-title" class="script-title">Intiqlik bilan kutaman 💌</h2>
+          <p id="sent-subtitle" class="step-subtitle">
+            Uchrashuvimiz unutilmas bo'lishiga va'da beraman!
+          </p>
+          <div class="mini-ticket-summary" id="sent-summary"></div>
+        </div>
+      </section>
+
+      <!-- "Yo'q" bosilgandagi samimiy ekran -->
+      <section class="step" data-step="declined" aria-labelledby="declined-title">
+        <div class="result-stage">
+          <div class="result-icon" aria-hidden="true">🌸</div>
+          <h2 id="declined-title" class="script-title">Mayli, rostini aytganing uchun rahmat 🌸</h2>
+          <p class="step-subtitle">
+            Sening qaroringni hurmat qilaman. Har doim baxtli bo'lishingni tilayman!
+          </p>
+          <button type="button" id="restart-btn" class="btn btn-ghost">
+            Fikring o'zgarsa, qayta boshlash ↺
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
